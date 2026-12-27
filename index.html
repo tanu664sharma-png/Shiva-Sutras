@@ -79,6 +79,14 @@ h1 {
   text-transform: uppercase;
 }
 
+.section-heading {
+  text-align: center;
+  color: var(--gold);
+  font-size: 15px;
+  letter-spacing: 2px;
+  margin-top: 25px;
+}
+
 .sutra-card {
   border: 1px solid #716044;
   border-radius: 18px;
@@ -104,25 +112,56 @@ h1 {
 }
 
 .transliteration {
-  font-size: 20px;
+  font-size: 19px;
   color: var(--muted);
   font-style: italic;
-}
-
-.translation {
-  font-size: 25px;
-  margin: 25px 0 8px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .reference {
   color: var(--gold);
   font-size: 13px;
   letter-spacing: 2px;
+  margin-top: 15px;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+button {
+  border: 1px solid #806c49;
+  background: #1d2a42;
+  color: var(--cream);
+  padding: 12px 18px;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover, button.active {
+  background: var(--gold);
+  color: #172033;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0;
 }
 
 .section {
-  margin-top: 28px;
+  margin-top: 22px;
   padding: 20px;
   border-left: 2px solid var(--gold);
   background: #1a263b;
@@ -142,29 +181,6 @@ h1 {
   margin: 0;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 22px 0;
-}
-
-button {
-  border: 1px solid #806c49;
-  background: #1d2a42;
-  color: var(--cream);
-  padding: 12px 18px;
-  border-radius: 30px;
-  font-family: inherit;
-  font-size: 17px;
-  cursor: pointer;
-}
-
-button.active, button:hover {
-  background: var(--gold);
-  color: #172033;
-}
-
 .actions {
   display: flex;
   justify-content: center;
@@ -173,8 +189,33 @@ button.active, button:hover {
   margin-top: 25px;
 }
 
-.action {
-  min-width: 125px;
+.action { min-width: 125px; }
+
+#favourites {
+  display: none;
+  margin-top: 25px;
+  padding: 18px;
+  border: 1px solid #716044;
+  border-radius: 12px;
+  background: var(--deep);
+}
+
+#favouriteList {
+  padding-left: 20px;
+  line-height: 1.8;
+  font-size: 17px;
+}
+
+.favourite-item {
+  cursor: pointer;
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+}
+
+.source-link {
+  color: var(--gold);
+  text-decoration: underline;
 }
 
 .footer {
@@ -185,18 +226,16 @@ button.active, button:hover {
   line-height: 1.7;
 }
 
-#favourites {
-  display: none;
-  margin-top: 20px;
-  padding: 18px;
-  border: 1px solid #716044;
-  border-radius: 12px;
-  background: var(--deep);
+.small-note {
+  color: var(--muted);
+  font-size: 14px !important;
+  margin-top: 12px !important;
 }
 
 @media (max-width: 380px) {
   h1 { font-size: 32px; }
   .sanskrit { font-size: 27px; }
+  button { padding: 11px 14px; }
 }
 </style>
 </head>
@@ -212,20 +251,29 @@ button.active, button:hover {
 </header>
 
 <div class="ornament">✦ ─── ✦ ─── ✦</div>
-
 <div class="date" id="today"></div>
 
-<div class="sutra-card">
-  <div class="label">TODAY'S WISDOM</div>
-
-  <div class="sanskrit">चैतन्यमात्मा ॥</div>
-
-  <div class="transliteration">Chaitanyam Ātmā</div>
-
-  <div class="ornament">✧</div>
-
-  <div class="reference">SHIVA SUTRA · 1.1</div>
+<div class="section-heading">
+  THE FIRST AWAKENING
+  <p style="font-size:13px;letter-spacing:1px;">
+    ŚĀMBHAVOPĀYA · SUTRAS 1–22
+  </p>
 </div>
+
+<div class="sutra-card">
+  <div class="label" id="dailyLabel">TODAY'S WISDOM</div>
+  <div class="sanskrit" id="sanskrit"></div>
+  <div class="transliteration" id="transliteration"></div>
+  <div class="ornament">✧</div>
+  <div class="reference" id="reference"></div>
+</div>
+
+<div class="navigation">
+  <button id="previous" onclick="moveSutra(-1)">← Previous</button>
+  <button id="next" onclick="moveSutra(1)">Next →</button>
+</div>
+
+<div class="date" id="progress"></div>
 
 <div class="controls">
   <button id="english" class="active" onclick="setLanguage('en')">English</button>
@@ -246,7 +294,6 @@ button.active, button:hover {
   <button class="action" id="saveButton" onclick="toggleFavourite()">
     ♡ Save Sutra
   </button>
-
   <button class="action" onclick="speakSutra()">
     ◖ Listen
   </button>
@@ -254,84 +301,414 @@ button.active, button:hover {
 
 <div id="favourites">
   <h2 style="color:var(--gold)">♡ Your Favourites</h2>
-  <p id="favouriteText"></p>
+  <ul id="favouriteList"></ul>
 </div>
 
-<div class="footer">
-  <div style="color:var(--gold);font-size:22px">ॐ नमः शिवाय</div>
-  May wisdom become awareness,<br>
-  and awareness become freedom.
-  <p>Root text: Shiva Sutras, 1.1</p>
-</div>
-</div>
+<section class="section">
+  <h2>📜 Sources & Authenticity</h2>
 
-<!-- SOURCES & AUTHENTICITY -->
-<section style="margin:35px 0;padding:20px;color:#e9dfc5;line-height:1.7;text-align:left;">
-  <h2 style="color:var(--gold);text-align:center;">📜 Sources & Authenticity</h2>
-
-  <p style="text-align:center;font-style:italic;">
+  <p>
     Rooted in the tradition. Presented with care.
   </p>
 
-  <p>
-    The Shiva Sutras are a foundational text of Kashmir Shaivism,
-    traditionally attributed to Vasugupta.
+  <p style="margin-top:12px">
+    The Shiva Sutras are a foundational text of
+    Kashmir Shaivism, traditionally attributed to
+    the sage Vasugupta.
   </p>
 
-  <p style="color:var(--gold);">Textual and scholarly references</p>
+  <p style="color:var(--gold);margin-top:15px">
+    Textual and scholarly references
+  </p>
 
   <p>
     • Sanskrit text of the Shiva Sutras<br>
-    • Kṣemarāja's traditional commentary, Vimarśinī<br>
-    • Jaideva Singh, <em>Śiva Sūtras: The Yoga of Supreme Identity</em><br>
+    • Kṣemarāja's traditional commentary,
+    Vimarśinī<br>
+    • Jaideva Singh, <em>Śiva Sūtras:
+    The Yoga of Supreme Identity</em><br>
     • Swami Lakshmanjoo's traditional teachings
   </p>
 
-  <p>
-    Original Sanskrit, transliteration, translations, traditional
-    commentary and our own simplified explanations are distinguished
-    wherever presented.
+  <p style="margin-top:15px">
+    The Sanskrit text is presented separately
+    from transliteration, meaning and reflection.
+    Our English and Hindi explanations are original
+    simplified interpretations, not quotations from
+    the scholarly translations.
   </p>
 
-  <p style="text-align:center;font-size:14px;">
-    Our intention is to honour the integrity of these teachings
-    while making them accessible to contemporary readers.
+  <p style="margin-top:15px">
+    This app follows the 77-sutra arrangement
+    associated with Jaideva Singh's edition.
+    Other scholarly editions differ in their
+    numbering and total count.
+  </p>
+
+  <p style="margin-top:15px">
+    <a class="source-link"
+       href="https://sanskritdocuments.org/doc_shiva/shivasuutra-kn.pdf"
+       target="_blank" rel="noopener">
+       Sanskrit text reference
+    </a>
+    <br>
+    <a class="source-link"
+       href="https://bibleoteca.narod.ru/tantra/Jaideva_Singh_Siva_Sutras.pdf"
+       target="_blank" rel="noopener">
+       Jaideva Singh's edition
+    </a>
+  </p>
+
+  <p style="margin-top:15px">
+    Our intention is to honour the integrity
+    of these teachings while making them
+    accessible to contemporary readers.
+  </p>
+
+  <p style="margin-top:15px">
+    <span style="color:var(--gold)">हिंदी में</span><br>
+    यह ऐप कश्मीर शैव दर्शन की परंपरा और
+    शिवसूत्रों के मूल संस्कृत पाठ पर आधारित है।
+    मूल सूत्र, लिप्यंतरण, अर्थ और आत्मचिंतन
+    को अलग-अलग प्रस्तुत किया गया है।
+    हिंदी और अंग्रेज़ी में दिए गए अर्थ सरल
+    व्याख्याएँ हैं, किसी पुस्तक से लिए गए
+    शब्दशः अनुवाद नहीं।
   </p>
 </section>
 
-</main>
+<div class="footer">
+  <div style="color:var(--gold);font-size:22px">
+    ॐ नमः शिवाय
+  </div>
+  May wisdom become awareness,<br>
+  and awareness become freedom.
+  <p>First Awakening · 22 Sutras</p>
+</div>
+
 </main>
 
 <script>
-const translations = {
-  en: {
-    meaningTitle: "Meaning",
-    meaning: "Consciousness is the Self. This opening sutra of the Shiva Sutras points towards consciousness as the essential nature of the Self. Rather than identifying ourselves only with our thoughts, roles or experiences, it invites us to contemplate the awareness in which they appear.",
-    reflectionTitle: "Reflect Within",
-    reflection: "Pause for a moment. Notice your thoughts without following them. What is aware of those thoughts? Sit quietly with this question."
-  },
-  hi: {
-    meaningTitle: "अर्थ",
-    meaning: "चैतन्य ही आत्मा है। शिवसूत्र का यह प्रथम सूत्र आत्मा के मूल स्वरूप को चैतन्य के रूप में प्रस्तुत करता है। हम केवल अपने विचारों, भूमिकाओं और अनुभवों तक सीमित नहीं हैं। यह सूत्र हमें उस जागरूक चेतना पर चिंतन करने के लिए आमंत्रित करता है जिसमें ये सभी अनुभव प्रकट होते हैं।",
-    reflectionTitle: "आत्मचिंतन",
-    reflection: "एक क्षण के लिए शांत हो जाइए। अपने विचारों को बिना उनके पीछे जाए देखिए। इन विचारों को जानने वाला कौन है? इस प्रश्न के साथ कुछ देर मौन में बैठिए।"
-  }
-};
+const sutras = [
+{
+  sanskrit: "चैतन्यमात्मा ॥",
+  transliteration: "Chaitanyam Ātmā",
+  en: "Consciousness is the Self. This sutra points towards consciousness as the essential nature of the Self. It invites us to look beyond our changing thoughts, roles and experiences towards the awareness in which they appear.",
+  hi: "चैतन्य ही आत्मा है। यह सूत्र आत्मा के मूल स्वरूप को चेतना के रूप में प्रस्तुत करता है। यह हमें अपने बदलते विचारों और अनुभवों से आगे उस जागरूकता को पहचानने के लिए आमंत्रित करता है जिसमें ये सभी प्रकट होते हैं।",
+  reflectEn: "Pause for a moment. Notice your thoughts without following them. What is aware of those thoughts? Sit quietly with this question.",
+  reflectHi: "एक क्षण के लिए शांत हो जाइए। अपने विचारों को बिना उनके पीछे जाए देखिए। इन विचारों को जानने वाला कौन है? इस प्रश्न के साथ कुछ देर मौन में बैठिए।"
+},
+{
+  sanskrit: "ज्ञानं बन्धः ॥",
+  transliteration: "Jñānam Bandhaḥ",
+  en: "Limited and conditioned knowledge can become bondage. When we mistake our partial understanding for the whole truth, our perception becomes confined.",
+  hi: "सीमित और संकुचित ज्ञान बंधन बन सकता है। जब हम अपनी अधूरी समझ को ही पूर्ण सत्य मान लेते हैं, तब हमारी दृष्टि सीमित हो जाती है।",
+  reflectEn: "Which beliefs do you hold without questioning? Could there be more to understand?",
+  reflectHi: "आप किन मान्यताओं को बिना प्रश्न किए स्वीकार करते हैं? क्या उन्हें और गहराई से समझने की संभावना है?"
+},
+{
+  sanskrit: "योनिवर्गः कलाशरीरम् ॥",
+  transliteration: "Yonivargaḥ Kalāśarīram",
+  en: "The sources of differentiated experience and the limited powers through which we act shape the structure of embodied existence. The sutra invites contemplation of how limitation takes form.",
+  hi: "अनुभव के विभिन्न स्रोत और हमारी सीमित क्रियाशक्तियाँ देहधारी अस्तित्व की संरचना बनाती हैं। यह सूत्र हमें अपने सीमित अनुभवों के स्वरूप पर विचार करने के लिए प्रेरित करता है।",
+  reflectEn: "Notice the habits and limitations through which you experience the world. Which of them might be worth examining?",
+  reflectHi: "उन आदतों और सीमाओं को पहचानिए जिनके माध्यम से आप संसार को अनुभव करते हैं। किन पर पुनर्विचार करना उपयोगी होगा?"
+},
+{
+  sanskrit: "ज्ञानाधिष्ठानं मातृका ॥",
+  transliteration: "Jñānādhiṣṭhānaṃ Mātṛkā",
+  en: "The ground of differentiated knowledge is Mātṛkā, the power of letters and sounds. Language and thought shape how we understand and divide experience.",
+  hi: "सीमित ज्ञान का आधार मातृका है, अर्थात् अक्षरों और ध्वनियों की शक्ति। भाषा और विचार हमारे अनुभवों को समझने तथा विभाजित करने के तरीकों को आकार देते हैं।",
+  reflectEn: "Notice how the words you use influence the way you see yourself and others.",
+  reflectHi: "ध्यान दीजिए कि आपके द्वारा इस्तेमाल किए गए शब्द आपके स्वयं और दूसरों को देखने के तरीके को कैसे प्रभावित करते हैं।"
+},
+{
+  sanskrit: "उद्यमो भैरवः ॥",
+  transliteration: "Udyamo Bhairavaḥ",
+  en: "The sudden upsurge or spontaneous awakening of supreme awareness is Bhairava. It points to a living recognition of consciousness beyond ordinary limitation.",
+  hi: "परम चेतना का सहज और अचानक जागरण भैरव है। यह सामान्य सीमाओं से परे चेतना की जीवंत पहचान की ओर संकेत करता है।",
+  reflectEn: "Have you ever experienced a moment of complete presence? Recall what it felt like to be fully awake.",
+  reflectHi: "क्या आपने कभी पूर्ण सजगता का अनुभव किया है? उस क्षण को याद कीजिए जब आप पूरी तरह वर्तमान में थे।"
+},
+{
+  sanskrit: "शक्तिचक्रसन्धानॆ विश्वसंहारः ॥",
+  transliteration: "Śakticakrasandhāne Viśvasaṃhāraḥ",
+  en: "Through integration with the wheel of energies, the differentiated universe is withdrawn into consciousness. The sutra points towards gathering scattered awareness into its source.",
+  hi: "शक्तियों के चक्र के साथ एकत्व से भिन्न-भिन्न दिखाई देने वाला संसार चेतना में समाहित होता है। यह सूत्र बिखरी हुई जागरूकता को उसके मूल में लौटाने की ओर संकेत करता है।",
+  reflectEn: "When your attention feels scattered, pause and gently bring it back to the present moment.",
+  reflectHi: "जब आपका ध्यान बिखरा हुआ लगे, तब रुककर उसे धीरे-धीरे वर्तमान क्षण में वापस लाइए।"
+},
+{
+  sanskrit: "जाग्रत्स्वप्नसुषुप्तभेदे तुर्याभोगसम्भवः ॥",
+  transliteration: "Jāgrat-Svapna-Suṣupta-Bhede Turyābhoga-Sambhavaḥ",
+  en: "The fourth state, Turya, can be experienced through waking, dreaming and deep sleep. Awareness is not limited to the ordinary divisions of experience.",
+  hi: "चेतना की चौथी अवस्था, तुर्य, जाग्रत, स्वप्न और गहरी निद्रा की अवस्थाओं के पार भी अनुभव की जा सकती है। जागरूकता इन सामान्य अवस्थाओं तक सीमित नहीं है।",
+  reflectEn: "Observe how your experience changes throughout the day. What remains as the witness of these changes?",
+  reflectHi: "दिन भर अपने अनुभवों में होने वाले बदलावों को देखिए। इन बदलावों का साक्षी क्या है?"
+},
+{
+  sanskrit: "ज्ञानं जाग्रत् ॥",
+  transliteration: "Jñānaṃ Jāgrat",
+  en: "Ordinary waking consciousness is a state of knowledge shaped by sensory experience. This sutra asks us to examine the nature of what we call waking awareness.",
+  hi: "सामान्य जाग्रत अवस्था इंद्रियों से प्राप्त अनुभवों द्वारा निर्मित ज्ञान की अवस्था है। यह सूत्र हमें जाग्रत चेतना के स्वरूप पर विचार करने के लिए प्रेरित करता है।",
+  reflectEn: "How much of what you believe about the world comes through your senses and interpretations?",
+  reflectHi: "संसार के बारे में आपकी कितनी समझ इंद्रियों और आपकी अपनी व्याख्याओं पर आधारित है?"
+},
+{
+  sanskrit: "स्वप्नो विकल्पाः ॥",
+  transliteration: "Svapno Vikalpāḥ",
+  en: "Dreaming is a movement of thoughts and mental constructions. The mind creates experiences through its own images and possibilities.",
+  hi: "स्वप्न विचारों और मानसिक कल्पनाओं की गति है। मन अपनी छवियों और संभावनाओं के माध्यम से अनुभवों का निर्माण करता है।",
+  reflectEn: "Notice the stories your mind creates. Are they always the same as reality?",
+  reflectHi: "अपने मन द्वारा बनाई गई कहानियों को देखिए। क्या वे हमेशा वास्तविकता के समान होती हैं?"
+},
+{
+  sanskrit: "अविवेको मायासौषुप्तम् ॥",
+  transliteration: "Aviveko Māyāsuṣuptam",
+  en: "Deep sleep is associated here with the absence of discernment and the veiling power of Māyā. It points to a state in which ordinary distinctions are not consciously recognised.",
+  hi: "यहाँ गहरी निद्रा को विवेक के अभाव और माया के आवरण से जोड़ा गया है। यह ऐसी अवस्था की ओर संकेत करता है जिसमें सामान्य भेद स्पष्ट रूप से पहचाने नहीं जाते।",
+  reflectEn: "Think about the difference between not knowing something and being aware that you do not know it.",
+  reflectHi: "किसी बात को न जानने और अपने अज्ञान के प्रति सजग होने में क्या अंतर है?"
+},
+{
+  sanskrit: "त्रितयभोक्ता वीरेशः ॥",
+  transliteration: "Tritayabhoktā Vīreśaḥ",
+  en: "The one who experiences the three states is the Lord of the senses. The sutra points towards the deeper experiencer present through waking, dreaming and deep sleep.",
+  hi: "तीनों अवस्थाओं का अनुभव करने वाला इंद्रियों का स्वामी है। यह सूत्र जाग्रत, स्वप्न और सुषुप्ति के पार उपस्थित गहरे अनुभवकर्ता की ओर संकेत करता है।",
+  reflectEn: "Consider the one who observes your changing states of mind. What does it mean to be the witness?",
+  reflectHi: "उस साक्षी पर विचार कीजिए जो आपके मन की बदलती अवस्थाओं को देखता है। साक्षी होने का क्या अर्थ है?"
+},
+{
+  sanskrit: "विस्मयो योगभूमिकाः ॥",
+  transliteration: "Vismayo Yogabhūmikāḥ",
+  en: "Wonder and astonishment are grounds of yoga. The path of recognition opens through a fresh and attentive encounter with existence.",
+  hi: "विस्मय और आश्चर्य योग की भूमि हैं। अस्तित्व के प्रति नई और सजग दृष्टि से आत्मपहचान का मार्ग खुलता है।",
+  reflectEn: "Look at something familiar as if you were seeing it for the first time. What do you notice?",
+  reflectHi: "किसी परिचित वस्तु को ऐसे देखिए जैसे उसे पहली बार देख रहे हों। आपको क्या नया दिखाई देता है?"
+},
+{
+  sanskrit: "इच्छाशक्तिरुमा कुमारी ॥",
+  transliteration: "Icchāśaktir Umā Kumārī",
+  en: "The power of will is Umā, ever fresh and youthful. Divine will is presented as a living creative power.",
+  hi: "इच्छाशक्ति उमा है, जो सदैव नवीन और युवा है। यहाँ दिव्य इच्छा को सृजनशील और जीवंत शक्ति के रूप में प्रस्तुत किया गया है।",
+  reflectEn: "Examine the intention behind one action you take today. What is guiding it?",
+  reflectHi: "आज अपने किसी एक कार्य के पीछे की इच्छा को समझिए। उसे कौन-सी भावना दिशा दे रही है?"
+},
+{
+  sanskrit: "दृश्यं शरीरम् ॥",
+  transliteration: "Dṛśyaṃ Śarīram",
+  en: "The seen or perceived world is the body. Experience is understood as an expression of a larger field of consciousness.",
+  hi: "जो कुछ देखा और अनुभव किया जाता है, वह शरीर है। यहाँ अनुभव किए जाने वाले संसार को चेतना के व्यापक स्वरूप की अभिव्यक्ति के रूप में देखा गया है।",
+  reflectEn: "Notice how your body, senses and surroundings participate in every experience.",
+  reflectHi: "ध्यान दीजिए कि हर अनुभव में आपका शरीर, इंद्रियाँ और आसपास का संसार किस प्रकार भाग लेते हैं।"
+},
+{
+  sanskrit: "हृदये चित्तसंघट्टाद् दृश्यस्वापदर्शनम् ॥",
+  transliteration: "Hṛdaye Cittasaṃghaṭṭād Dṛśyasvāpadarśanam",
+  en: "Through the gathering of awareness in the heart, one gains insight into the perceived and the inner or dreamlike field. The heart here suggests the centre of consciousness.",
+  hi: "हृदय में चित्त को एकाग्र करने से दृश्य और आंतरिक, स्वप्नवत् अनुभवों की समझ प्राप्त होती है। यहाँ हृदय चेतना के केंद्र का संकेत देता है।",
+  reflectEn: "Turn your attention inward. What becomes visible when the mind grows quiet?",
+  reflectHi: "अपना ध्यान भीतर की ओर ले जाइए। जब मन शांत होता है, तब क्या अनुभव होने लगता है?"
+},
+{
+  sanskrit: "शुद्धतत्त्वसन्धानाद्वापशुशक्तिः ॥",
+  transliteration: "Śuddhatattvasandhānād Vā Paśuśaktiḥ",
+  en: "By attuning to the pure principle, the binding power of limited individuality can be overcome. The sutra points towards recognition beyond contracted identity.",
+  hi: "शुद्ध तत्त्व से जुड़ने पर सीमित व्यक्तिगत पहचान को बाँधने वाली शक्ति से मुक्ति संभव होती है। यह सूत्र संकुचित पहचान से आगे बढ़ने की ओर संकेत करता है।",
+  reflectEn: "Which labels or identities make you feel confined? Can you look beyond them?",
+  reflectHi: "कौन-सी पहचानें या उपाधियाँ आपको सीमित महसूस कराती हैं? क्या आप उनसे आगे स्वयं को देख सकते हैं?"
+},
+{
+  sanskrit: "वितर्क आत्मज्ञानम् ॥",
+  transliteration: "Vitarka Ātmajñānam",
+  en: "Right discernment is knowledge of the Self. Clear insight, rather than mere accumulation of information, opens the way to self-recognition.",
+  hi: "सम्यक् विवेक आत्मज्ञान है। केवल जानकारी एकत्र करना नहीं, बल्कि स्पष्ट और गहरी समझ आत्मपहचान का मार्ग खोलती है।",
+  reflectEn: "Ask yourself whether your understanding comes from direct insight or simply from repeating what you have heard.",
+  reflectHi: "स्वयं से पूछिए कि आपकी समझ प्रत्यक्ष अनुभव से आती है या केवल सुनी हुई बातों को दोहराने से।"
+},
+{
+  sanskrit: "लोकानन्दः समाधिसुखम् ॥",
+  transliteration: "Lokānandaḥ Samādhisukham",
+  en: "The joy of the world is the bliss of Samādhi. This points towards a vision in which the world itself can be experienced through the fullness of awareness.",
+  hi: "जगत का आनंद ही समाधि का सुख है। यह ऐसी दृष्टि की ओर संकेत करता है जिसमें संसार को पूर्ण जागरूकता के साथ अनुभव किया जाता है।",
+  reflectEn: "Can an ordinary moment become meaningful when you meet it with complete attention?",
+  reflectHi: "क्या पूर्ण ध्यान के साथ अनुभव किया गया कोई साधारण क्षण भी गहरा अर्थ पा सकता है?"
+},
+{
+  sanskrit: "शक्तिसन्धानॆ शरीरॊत्पत्तिः ॥",
+  transliteration: "Śaktisandhāne Śarīrotpattiḥ",
+  en: "Through the integration of energies, the body or embodied form arises. The sutra describes the relationship between the gathering of powers and manifestation.",
+  hi: "शक्तियों के एकीकरण से शरीर या देहधारी स्वरूप की उत्पत्ति होती है। यह सूत्र शक्तियों के समन्वय और अभिव्यक्ति के संबंध को बताता है।",
+  reflectEn: "Notice how your breath, attention and energy come together in a single action.",
+  reflectHi: "ध्यान दीजिए कि किसी एक कार्य में आपकी श्वास, ध्यान और ऊर्जा किस प्रकार एक साथ काम करते हैं।"
+},
+{
+  sanskrit: "भूतसन्धानभूतपृथक्त्वविश्वसङ्घट्टाः ॥",
+  transliteration: "Bhūtasaṃdhāna Bhūtapṛthaktva Viśvasaṃghaṭṭāḥ",
+  en: "The elements can unite, separate and combine into the universe. This sutra points to the processes through which the experienced world is formed and transformed.",
+  hi: "तत्त्व एकत्रित होते हैं, अलग होते हैं और मिलकर संसार का निर्माण करते हैं। यह सूत्र संसार के निर्माण और परिवर्तन की प्रक्रियाओं की ओर संकेत करता है।",
+  reflectEn: "Observe how things around you depend on relationships and changing conditions.",
+  reflectHi: "देखिए कि आपके आसपास की वस्तुएँ किस प्रकार संबंधों और बदलती परिस्थितियों पर निर्भर करती हैं।"
+},
+{
+  sanskrit: "शुद्धविद्योदयाच्चक्रेशत्वसिद्धिः ॥",
+  transliteration: "Śuddhavidyodayāc Cakreśatvasiddhiḥ",
+  en: "With the arising of pure knowledge comes mastery of the wheel of energies. It points towards a more universal awareness rather than fragmented understanding.",
+  hi: "शुद्ध ज्ञान के उदय से शक्तियों के चक्र पर स्वामित्व प्राप्त होता है। यह खंडित समझ से आगे व्यापक और एकीकृत चेतना की ओर संकेत करता है।",
+  reflectEn: "What changes when you look at life as an interconnected whole instead of separate pieces?",
+  reflectHi: "जब आप जीवन को अलग-अलग हिस्सों के बजाय एक जुड़े हुए संपूर्ण रूप में देखते हैं, तो आपकी दृष्टि में क्या बदलता है?"
+},
+{
+  sanskrit: "महाह्रदानुसन्धानान्मन्त्रवीर्यानुभवः ॥",
+  transliteration: "Mahāhradānusandhānān Mantravīryānubhavaḥ",
+  en: "Through attunement to the great lake of consciousness, the power of mantra is experienced. The sutra closes this section by pointing towards a deep recognition of the source of awareness.",
+  hi: "चेतना के महान सरोवर से एकत्व के माध्यम से मंत्र की शक्ति का अनुभव होता है। यह सूत्र चेतना के मूल स्रोत की गहरी पहचान की ओर संकेत करता है।",
+  reflectEn: "Sit quietly with a sacred sound or mantra. Instead of rushing, notice the stillness in which it arises.",
+  reflectHi: "किसी पवित्र ध्वनि या मंत्र के साथ शांत बैठिए। जल्दबाज़ी किए बिना उस मौन को अनुभव कीजिए जिसमें वह ध्वनि उत्पन्न होती है।"
+}
+];
 
 let language = "en";
+let currentIndex = getDailyIndex();
+
+function getDailyIndex() {
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const today = new Date();
+  const day = Math.floor((today - start) / 86400000);
+  return (day - 1) % sutras.length;
+}
 
 function setLanguage(lang) {
   language = lang;
 
-  document.getElementById("english").classList.toggle("active", lang === "en");
-  document.getElementById("hindi").classList.toggle("active", lang === "hi");
+  document.getElementById("english")
+    .classList.toggle("active", lang === "en");
+  document.getElementById("hindi")
+    .classList.toggle("active", lang === "hi");
 
-  const data = translations[lang];
+  renderSutra();
+}
 
-  document.getElementById("meaningTitle").textContent = data.meaningTitle;
-  document.getElementById("meaning").textContent = data.meaning;
-  document.getElementById("reflectionTitle").textContent = data.reflectionTitle;
-  document.getElementById("reflection").textContent = data.reflection;
+function renderSutra() {
+  const sutra = sutras[currentIndex];
+
+  document.getElementById("sanskrit").textContent =
+    sutra.sanskrit;
+
+  document.getElementById("transliteration").textContent =
+    sutra.transliteration;
+
+  document.getElementById("reference").textContent =
+    "SHIVA SUTRA · 1." + (currentIndex + 1);
+
+  document.getElementById("meaningTitle").textContent =
+    language === "en" ? "Meaning" : "अर्थ";
+
+  document.getElementById("meaning").textContent =
+    language === "en" ? sutra.en : sutra.hi;
+
+  document.getElementById("reflectionTitle").textContent =
+    language === "en" ? "Reflect Within" : "आत्मचिंतन";
+
+  document.getElementById("reflection").textContent =
+    language === "en" ? sutra.reflectEn : sutra.reflectHi;
+
+  document.getElementById("progress").textContent =
+    "Sutra " + (currentIndex + 1) + " of " + sutras.length;
+
+  document.getElementById("previous").disabled =
+    currentIndex === 0;
+
+  document.getElementById("next").disabled =
+    currentIndex === sutras.length - 1;
+
+  document.getElementById("dailyLabel").textContent =
+    currentIndex === getDailyIndex()
+      ? "TODAY'S WISDOM"
+      : "EXPLORE THE SUTRAS";
+
+  updateFavourite();
+}
+
+function moveSutra(direction) {
+  const nextIndex = currentIndex + direction;
+
+  if (nextIndex >= 0 && nextIndex < sutras.length) {
+    currentIndex = nextIndex;
+    renderSutra();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function getFavourites() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("shivaFavourites") || "[]"
+    );
+  } catch (error) {
+    return [];
+  }
+}
+
+function toggleFavourite() {
+  let saved = getFavourites();
+
+  if (saved.includes(currentIndex)) {
+    saved = saved.filter(index => index !== currentIndex);
+  } else {
+    saved.push(currentIndex);
+  }
+
+  localStorage.setItem("shivaFavourites", JSON.stringify(saved));
+  updateFavourite();
+}
+
+function updateFavourite() {
+  const saved = getFavourites();
+  const isSaved = saved.includes(currentIndex);
+
+  document.getElementById("saveButton").textContent =
+    isSaved ? "♥ Saved" : "♡ Save Sutra";
+
+  const box = document.getElementById("favourites");
+  const list = document.getElementById("favouriteList");
+
+  box.style.display = saved.length ? "block" : "none";
+  list.innerHTML = "";
+
+  saved.sort((a, b) => a - b).forEach(index => {
+    const item = document.createElement("li");
+    const link = document.createElement("span");
+
+    link.className = "favourite-item";
+    link.textContent = "Shiva Sutra 1." + (index + 1);
+    link.onclick = function() {
+      currentIndex = index;
+      renderSutra();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    item.appendChild(link);
+    list.appendChild(item);
+  });
+}
+
+function speakSutra() {
+  if (!("speechSynthesis" in window)) {
+    alert("Audio speech is not supported by this browser.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(
+    sutras[currentIndex].sanskrit
+  );
+
+  speech.lang = "hi-IN";
+  speech.rate = 0.75;
+
+  window.speechSynthesis.speak(speech);
 }
 
 const today = new Date();
@@ -343,45 +720,9 @@ document.getElementById("today").textContent =
     year: "numeric"
   });
 
-function toggleFavourite() {
-  let saved = localStorage.getItem("shivaFavourite") === "true";
-  saved = !saved;
-
-  localStorage.setItem("shivaFavourite", saved);
-
-  updateFavourite();
-}
-
-function updateFavourite() {
-  const saved = localStorage.getItem("shivaFavourite") === "true";
-
-  document.getElementById("saveButton").textContent =
-    saved ? "♥ Saved" : "♡ Save Sutra";
-
-  document.getElementById("favourites").style.display =
-    saved ? "block" : "none";
-
-  document.getElementById("favouriteText").textContent =
-    saved ? "चैतन्यमात्मा ॥ — Shiva Sutra 1.1" : "";
-}
-
-function speakSutra() {
-  if (!("speechSynthesis" in window)) {
-    alert("Audio speech is not supported by this browser.");
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance("चैतन्यमात्मा");
-  speech.lang = "hi-IN";
-  speech.rate = 0.75;
-
-  window.speechSynthesis.speak(speech);
-}
-
-updateFavourite();
+renderSutra();
 </script>
 
 </body>
 </html>
+

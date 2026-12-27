@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10182b">
+<title>Shiva Sutra | The Path Within</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap');
+
+:root {
+  --night: #10182b;
+  --deep: #17223a;
+  --gold: #d5b779;
+  --cream: #eee4cf;
+  --muted: #b9ad96;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--night);
+  color: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.app {
+  max-width: 520px;
+  margin: auto;
+  min-height: 100vh;
+  padding: 30px 23px 45px;
+  background:
+    radial-gradient(ellipse at 50% 5%, #26334b 0%, transparent 55%),
+    var(--night);
+}
+
+header { text-align: center; }
+
+.om {
+  color: var(--gold);
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.brand {
+  letter-spacing: 4px;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+h1 {
+  font-size: 38px;
+  font-weight: 500;
+  margin: 13px 0 5px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 17px;
+  font-style: italic;
+}
+
+.ornament {
+  color: var(--gold);
+  text-align: center;
+  margin: 26px 0;
+  letter-spacing: 8px;
+}
+
+.date {
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.sutra-card {
+  border: 1px solid #716044;
+  border-radius: 18px;
+  padding: 28px 17px;
+  text-align: center;
+  background: linear-gradient(145deg, #1d2a42, #111a2c);
+  box-shadow: 0 12px 35px #05091470;
+  margin-top: 18px;
+}
+
+.label {
+  color: var(--gold);
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+.sanskrit {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 32px;
+  color: #f0d9a7;
+  margin: 28px 0 13px;
+  line-height: 1.8;
+}
+
+.transliteration {
+  font-size: 20px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.translation {
+  font-size: 25px;
+  margin: 25px 0 8px;
+  line-height: 1.4;
+}
+
+.reference {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.section {
+  margin-top: 28px;
+  padding: 20px;
+  border-left: 2px solid var(--gold);
+  background: #1a263b;
+  border-radius: 0 12px 12px 0;
+}
+
+.section h2 {
+  color: var(--gold);
+  font-size: 21px;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+.section p {
+  font-size: 19px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0;
+}
+
+button {
+  border: 1px solid #806c49;
+  background: #1d2a42;
+  color: var(--cream);
+  padding: 12px 18px;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button.active, button:hover {
+  background: var(--gold);
+  color: #172033;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.action {
+  min-width: 125px;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 42px;
+  line-height: 1.7;
+}
+
+#favourites {
+  display: none;
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #716044;
+  border-radius: 12px;
+  background: var(--deep);
+}
+
+@media (max-width: 380px) {
+  h1 { font-size: 32px; }
+  .sanskrit { font-size: 27px; }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header>
+  <div class="om">ॐ</div>
+  <div class="brand">A JOURNEY INTO AWARENESS</div>
+  <h1>Shiva Sutra</h1>
+  <div class="subtitle">The Path Within</div>
+</header>
+
+<div class="ornament">✦ ─── ✦ ─── ✦</div>
+
+<div class="date" id="today"></div>
+
+<div class="sutra-card">
+  <div class="label">TODAY'S WISDOM</div>
+
+  <div class="sanskrit">चैतन्यमात्मा ॥</div>
+
+  <div class="transliteration">Chaitanyam Ātmā</div>
+
+  <div class="ornament">✧</div>
+
+  <div class="reference">SHIVA SUTRA · 1.1</div>
+</div>
+
+<div class="controls">
+  <button id="english" class="active" onclick="setLanguage('en')">English</button>
+  <button id="hindi" onclick="setLanguage('hi')">हिन्दी</button>
+</div>
+
+<section class="section">
+  <h2 id="meaningTitle">Meaning</h2>
+  <p id="meaning"></p>
+</section>
+
+<section class="section">
+  <h2 id="reflectionTitle">Reflect Within</h2>
+  <p id="reflection"></p>
+</section>
+
+<div class="actions">
+  <button class="action" id="saveButton" onclick="toggleFavourite()">
+    ♡ Save Sutra
+  </button>
+
+  <button class="action" onclick="speakSutra()">
+    ◖ Listen
+  </button>
+</div>
+
+<div id="favourites">
+  <h2 style="color:var(--gold)">♡ Your Favourites</h2>
+  <p id="favouriteText"></p>
+</div>
+
+<div class="footer">
+  <div style="color:var(--gold);font-size:22px">ॐ नमः शिवाय</div>
+  May wisdom become awareness,<br>
+  and awareness become freedom.
+  <p>Root text: Shiva Sutras, 1.1</p>
+</div>
+
+</main>
+
+<script>
+const translations = {
+  en: {
+    meaningTitle: "Meaning",
+    meaning: "Consciousness is the Self. This opening sutra of the Shiva Sutras points towards consciousness as the essential nature of the Self. Rather than identifying ourselves only with our thoughts, roles or experiences, it invites us to contemplate the awareness in which they appear.",
+    reflectionTitle: "Reflect Within",
+    reflection: "Pause for a moment. Notice your thoughts without following them. What is aware of those thoughts? Sit quietly with this question."
+  },
+  hi: {
+    meaningTitle: "अर्थ",
+    meaning: "चैतन्य ही आत्मा है। शिवसूत्र का यह प्रथम सूत्र आत्मा के मूल स्वरूप को चैतन्य के रूप में प्रस्तुत करता है। हम केवल अपने विचारों, भूमिकाओं और अनुभवों तक सीमित नहीं हैं। यह सूत्र हमें उस जागरूक चेतना पर चिंतन करने के लिए आमंत्रित करता है जिसमें ये सभी अनुभव प्रकट होते हैं।",
+    reflectionTitle: "आत्मचिंतन",
+    reflection: "एक क्षण के लिए शांत हो जाइए। अपने विचारों को बिना उनके पीछे जाए देखिए। इन विचारों को जानने वाला कौन है? इस प्रश्न के साथ कुछ देर मौन में बैठिए।"
+  }
+};
+
+let language = "en";
+
+function setLanguage(lang) {
+  language = lang;
+
+  document.getElementById("english").classList.toggle("active", lang === "en");
+  document.getElementById("hindi").classList.toggle("active", lang === "hi");
+
+  const data = translations[lang];
+
+  document.getElementById("meaningTitle").textContent = data.meaningTitle;
+  document.getElementById("meaning").textContent = data.meaning;
+  document.getElementById("reflectionTitle").textContent = data.reflectionTitle;
+  document.getElementById("reflection").textContent = data.reflection;
+}
+
+const today = new Date();
+
+document.getElementById("today").textContent =
+  today.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+function toggleFavourite() {
+  let saved = localStorage.getItem("shivaFavourite") === "true";
+  saved = !saved;
+
+  localStorage.setItem("shivaFavourite", saved);
+
+  updateFavourite();
+}
+
+function updateFavourite() {
+  const saved = localStorage.getItem("shivaFavourite") === "true";
+
+  document.getElementById("saveButton").textContent =
+    saved ? "♥ Saved" : "♡ Save Sutra";
+
+  document.getElementById("favourites").style.display =
+    saved ? "block" : "none";
+
+  document.getElementById("favouriteText").textContent =
+    saved ? "चैतन्यमात्मा ॥ — Shiva Sutra 1.1" : "";
+}
+
+function speakSutra() {
+  if (!("speechSynthesis" in window)) {
+    alert("Audio speech is not supported by this browser.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance("चैतन्यमात्मा");
+  speech.lang = "hi-IN";
+  speech.rate = 0.75;
+
+  window.speechSynthesis.speak(speech);
+}
+
+updateFavourite();
+</script>
+
+</body>
+</html>
